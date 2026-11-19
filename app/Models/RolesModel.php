@@ -11,4 +11,9 @@ class RolesModel extends Model
     protected $fillable = [
         'role_nom',
     ];
+
+    public function users()
+    {
+        return $this->hasMany(UtilisateursModel::class, 'role_id');
+    }
 }

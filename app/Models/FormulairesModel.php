@@ -11,7 +11,6 @@ class FormulairesModel extends Model
 
     protected $fillable = [
         'date',
-        'ordonnanceur',
         'code_ge',
         'noms_prenoms',
         'indice',

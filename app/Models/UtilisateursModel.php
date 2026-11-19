@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use App\Models\FormulairesModel;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
-class UtilisateursModel extends Model
+class UtilisateursModel extends Authenticatable
 {
-    protected $table = 'utilisateurs';  
-    
+    use Notifiable;
+
+    protected $table = 'utilisateurs';
+
     protected $fillable = [
         'nom',
         'prenom',
@@ -19,27 +21,49 @@ class UtilisateursModel extends Model
         'manager_id',
     ];
 
-    //  Relation : un agent appartient à un manager
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+    ];
+
+    /*  RELATIONS  */
+
+    // Un agent appartient à un manager
     public function manager()
     {
         return $this->belongsTo(UtilisateursModel::class, 'manager_id');
     }
 
-    //  Relation : un manager a plusieurs agents
+    // Un manager a plusieurs agents
     public function agents()
     {
         return $this->hasMany(UtilisateursModel::class, 'manager_id');
     }
 
-    //  Relation : un utilisateur a un rôle
+    // Rôle de l’utilisateur
     public function role()
     {
         return $this->belongsTo(RolesModel::class, 'role_id');
     }
 
-    public function formulaires()
+    /*  HELPERS ROLES  */
+
+    public function isAgent()
     {
-        return $this->hasMany(FormulairesModel::class, 'utilisateur_id');
+        return $this->role->role_nom === 'Agent';
     }
 
+    public function isManager()
+    {
+        return $this->role->role_nom === 'Manager';
+    }
+
+    public function isDirecteur()
+    {
+        return $this->role->role_nom === 'Directeur';
+    }
 }

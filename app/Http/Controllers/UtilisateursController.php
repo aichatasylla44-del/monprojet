@@ -41,6 +41,12 @@ class UtilisateursController extends Controller
             'code_ge'  => 'required|max:3'
         ]);
 
+        $managerId = null;
+
+        if ($request->role_id == 1) { 
+            $managerId = $request->manager_id;
+        }
+
         UtilisateursModel::create([
             'nom'        => $request->nom,
             'prenom'     => $request->prenom,
@@ -66,6 +72,13 @@ class UtilisateursController extends Controller
     public function update(Request $request, $id)
     {
         $utilisateur = UtilisateursModel::findOrFail($id);
+
+        $managerId = null;
+
+if ($request->role_id == 1) {
+    $managerId = $request->manager_id;
+}
+
 
         $utilisateur->update([
             'nom'        => $request->nom,

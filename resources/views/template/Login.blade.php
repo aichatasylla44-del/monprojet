@@ -92,14 +92,15 @@
         <div class="card shadow-lg p-4" style="width: 350px;">
             <h3 class="mb-4 fw-bold">CONNEXION</h3>
             <!-- MON FORMULAIRE-->
-             <form action="" method="POST">
+
+             <form action="{{ route('login') }}" method="POST">
             @csrf
 
             <div class="input-group mb-3">
                 <span class="input-group-text">
                     <i class="fa fa-user"></i>
                 </span>
-                <input type="text" name="username" class="form-control" placeholder="Nom d'utilisateur" required>
+                <input type="email" name="email" class="form-control" placeholder="Email" required>
             </div>
 
             <div class="input-group mb-3">

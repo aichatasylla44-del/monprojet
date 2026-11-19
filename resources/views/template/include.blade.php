@@ -127,6 +127,8 @@
             transition: 0.2s;
         }
 
+        
+
         .search-bar:focus {
             background: white;
             border-color: #d62828;
@@ -155,8 +157,101 @@
             cursor: pointer;
             font-size: 22px;
         }
-        
-    </style>
+
+        .sidebar button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #333;
+            transition: 0.2s;
+        }
+
+        body.dark .sidebar button {
+            color: #fff;
+        }
+
+        .sidebar button i {
+            color: #ffc300;
+        }
+
+        .sidebar button:hover {
+            transform: scale(1.25);
+            color: #fceb04ff;
+        }
+
+    /* ****** Messages session connexion****** */
+        .alert {
+                animation: fadeSlide 0.5s ease-out;
+            }
+
+            @keyframes fadeSlide {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            body.dark .bg-white {
+                background-color: #2d2d2d !important;
+                color: white;
+            }
+
+            /* ===== BLOC BIENVENUE UTILISATEUR ===== */
+.user-welcome-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 15px;
+}
+
+    .user-welcome {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(6px);
+        border-radius: 12px;
+        padding: 8px 18px;
+        width: fit-content;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .user-welcome i {
+        color: #28a745;
+    }
+
+    .user-welcome .role-badge {
+        background: #ff0000ff;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+
+    /* MODE SOMBRE */
+    body.dark .user-welcome {
+        background: rgba(45, 45, 45, 0.9);
+        color: white;
+    }
+    .user-welcome {
+    animation: fadeSlide 0.5s ease-out;
+    }
+
+    @keyframes fadeSlide {
+        from {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
     </style>
 
     @yield('styles')
@@ -182,10 +277,25 @@
         <span>formulaires</span>
     </a>
 
-    <a href="{{ route('utilisateurs.index') }}">
-        <i class="fa-solid fa-users"></i>
-        <span>Utilisateurs</span>
-    </a>
+    @auth
+    @if(auth()->user()->isDirecteur()) 
+        <a href="{{ route('utilisateurs.index') }}">
+            <i class="fa-solid fa-users"></i>
+            <span>Utilisateurs</span>
+        </a>
+    @endif
+    @endauth
+
+
+    @auth
+    <form action="{{ route('logout') }}" method="POST" class="mt-3">
+        @csrf
+        <button type="submit" class="btn btn-danger btn-sm w-100">
+            <i class="fa-solid fa-right-from-bracket"></i> Quitter
+        </button>
+    </form>
+    @endauth
+
 
 </div>
 
@@ -194,12 +304,44 @@
 
     <!-- HEADER -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <div class="search-bar ">
+        <div class="position-relative">
             <i class="fa-solid fa-magnifying-glass search-icon"></i>
-            <input class="form-control search-bar" placeholder="Rechercher...">
+            <input id="searchInput" class="form-control search-bar" placeholder="Rechercher...">
         </div>
+
         <i id="modeToggle" class="fa fa-moon fs-4" style="cursor:pointer"></i>
     </div>
+
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i>
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if(session('error'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fa fa-ban"></i> {{ session('error') }}
+    </div>
+    @endif
+
+
+    @auth
+     @auth
+        <div class="user-welcome-wrapper">
+            <div class="user-welcome">
+                <i class="fa-solid fa-circle-check"></i>
+                Bienvenue
+                <strong>{{ Auth::user()->nom }} {{ Auth::user()->prenom }}</strong>
+                <span class="role-badge">
+                   <strong> {{ Auth::user()->role->role_nom }}</strong>
+                </span>
+            </div>
+        </div>
+    @endauth
+    @endauth
+
 
     @yield('content')
 
@@ -230,6 +372,8 @@
             }, 10);
         });
     });
+</script>
+
 </script>
 @yield('scripts')
 

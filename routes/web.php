@@ -11,12 +11,35 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/formulaire/index', [FormulairesController::class, 'index'])->name('template.PageFormulaire');
-Route::get('/login/index', [AuthController::class, 'index'])->name('template.Login');
-Route::get('/accueil', [AccueilController::class, 'index'])->name('template.PageAccueil');
-//ROUTES POUR LES UTILISATEURS
-Route::resource('utilisateurs', UtilisateursController::class)->except(['destroy']);
-//ROUTES POUR LES FORMULAIRES
-Route::resource('formulaires', FormulairesController::class)->except(['destroy']);;
 
-//Route::post('/formulaire/ajouter', [FormulairesController::class, 'ajouter'])->name('formulaire.ajouter');
+
+//ROUTES POUR LES UTILISATEURS
+Route::middleware(['auth', 'role:Directeur'])->group(function () {
+Route::resource('utilisateurs', UtilisateursController::class)->except(['destroy']);
+});
+
+
+Route::middleware(['auth', 'nocache'])->group(function () {
+//ROUTES POUR LES FORMULAIRES
+Route::middleware(['auth', 'role:Directeur,Manager,Agent'])->group(function () {
+
+Route::resource('formulaires', FormulairesController::class)->except(['destroy']);
+Route::get('/formulaire/index', [FormulairesController::class, 'index'])->name('template.PageFormulaire');
+Route::get('/accueil', [AccueilController::class, 'index'])->name('template.PageAccueil');
+});
+
+});
+
+/* ************ ROUTES DES MIDDLEWARES ET AUTHENTIFICATION ********** */
+Route::middleware('guest')->group(function () {
+    Route::get('/login/index', [AuthController::class, 'index'])->name('template.login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login');
+});
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+/* *****route génération pdf******* */
+Route::get('/formulaires/{id}/pdf', [FormulairesController::class, 'pdf'])->name('formulaires.pdf');
+
+/* ******route génération excel */
+Route::get('/formulaires/{id}/excel',[FormulairesController::class, 'exportExcel'])->name('formulaires.excel');
+

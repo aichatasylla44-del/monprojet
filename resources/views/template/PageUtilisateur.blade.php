@@ -72,13 +72,6 @@
 
     <div class="container py-5">
 
-        <!-- MESSAGE SESSION -->
-        @if(session('success'))
-            <div class="alert alert-custom mt-2 shadow">
-                <i class="fa fa-check-circle"></i> {{ session('success') }}
-            </div>
-        @endif
-
         <!-- BOUTON AJOUT -->
         <button class="btn btn-add mb-3" data-bs-toggle="modal" data-bs-target="#addModal">
             <i class="fa fa-user-plus"></i> Ajouter un utilisateur
@@ -92,7 +85,7 @@
                     <i class="fa fa-list"></i> Liste des utilisateurs
                 </h4>
 
-                <table class="table table-hover text-center align-middle">
+                <table class="table table-hover text-center align-middle" id="utilisateursTable">
                     <thead>
                         <tr>
                             <th>Nom</th>
@@ -113,7 +106,8 @@
                                 <td>{{ $u->email }}</td>
                                 <td>{{ $u->code_ge }}</td>
                                 <td>{{ $u->role->role_nom }}</td>
-                                <td>{{ $u->manager->nom ?? 'Aucun' }}</td>
+                                <td>{{ $u->manager ? $u->manager->prenom . ' ' . $u->manager->nom : 'Aucun' }}</td>
+
                                 <td>
                                     <button class="btn btn-sm btn-edit"
                                         data-bs-toggle="modal"
@@ -157,13 +151,13 @@
 
                                                     <div class="col-md-6">
                                                         <label>Mot de passe</label>
-                                                        <input type="password" name="password" class="form-control" value="{{ $u->password }}">
+                                                       <input type="password" name="password" class="form-control" placeholder="Nouveau mot de passe ">
                                                     </div>
 
 
                                                     <div class="col-md-6">
                                                         <label>Code GE</label>
-                                                        <input type="number" name="code_ge" class="form-control" value="{{ $u->code_ge }}">
+                                                        <input type="number" name="code_ge" class="form-control" value="{{ $u->code_ge }}" max="999">
                                                     </div>
 
                                                     <div class="col-md-6">
@@ -183,7 +177,7 @@
                                                             <option value="">Aucun</option>
                                                             @foreach($managers as $m)
                                                                 <option value="{{ $m->id }}" {{ $u->manager_id == $m->id ? 'selected' : '' }}>
-                                                                    {{ $m->nom }}
+                                                                   {{ $m->prenom }} {{ $m->nom }}
                                                                 </option>
                                                             @endforeach
                                                         </select>
@@ -195,20 +189,15 @@
                                             <div class="modal-footer">
                                                 <button class="btn btn-edit">Enregistrer</button>
                                             </div>
-
                                         </form>
-
                                     </div>
                                 </div>
                             </div>
                         @endforeach
                     </tbody>
-
                 </table>
-
             </div>
         </div>
-
     </div>
 
     <!-- MODAL AJOUT -->
@@ -249,7 +238,7 @@
 
                             <div class="col-md-6">
                                 <label>Code GE</label>
-                                <input type="number" name="code_ge" class="form-control">
+                                <input type="number" name="code_ge" class="form-control" max="999">
                             </div>
 
                             <div class="col-md-6">
@@ -266,7 +255,7 @@
                                 <select class="form-select" name="manager_id">
                                     <option value="">Aucun</option>
                                     @foreach($managers as $m)
-                                        <option value="{{ $m->id }}">{{ $m->nom }}</option>
+                                        <option value="{{ $m->id }}">{{ $m->prenom }} {{ $m->nom }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -277,10 +266,20 @@
                     <div class="modal-footer">
                         <button class="btn btn-add">Enregistrer</button>
                     </div>
-
                 </form>
-
             </div>
         </div>
     </div>
+    <script>
+        // filtrage par la barre de recherche qui se trouve dans include.blade.php
+document.getElementById("searchInput").addEventListener("keyup", function () {
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#utilisateursTable tbody tr");
+
+    rows.forEach(row => {
+        let text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+    });
+});
+    </script>
 @endsection
